@@ -489,7 +489,12 @@ DDL_STATEMENTS = [
         session_id       TEXT,
         description      TEXT,
         rationale        TEXT,
-        created_at       TEXT
+        created_at       TEXT,
+        confidence       REAL,
+        access_count     INTEGER,
+        category         TEXT,
+        invalidated_at   TEXT,
+        superseded_by    INTEGER
     )""",
     """CREATE TABLE IF NOT EXISTS facts (
         id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -500,7 +505,25 @@ DDL_STATEMENTS = [
         source           TEXT,
         session_id       TEXT,
         created_at       TEXT,
-        updated_at       TEXT
+        updated_at       TEXT,
+        valid_from       TEXT,
+        invalidated_at   TEXT,
+        superseded_by    INTEGER,
+        confidence       TEXT,
+        source_transcript_id INTEGER,
+        access_count     INTEGER
+    )""",
+    """CREATE TABLE IF NOT EXISTS entities (
+        id               INTEGER PRIMARY KEY AUTOINCREMENT,
+        name             TEXT,
+        etype            TEXT,
+        created_at       TEXT,
+        UNIQUE(name, etype)
+    )""",
+    """CREATE TABLE IF NOT EXISTS fact_entities (
+        fact_id          INTEGER,
+        entity_id        INTEGER,
+        UNIQUE(fact_id, entity_id)
     )""",
     # Phase 2 (2026-05-27): embeddings live in a sqlite-vec vec0 virtual table
     # (transcript_vec) with a metadata sidecar (transcript_vec_meta).
@@ -533,6 +556,9 @@ DDL_INDEXES = [
     # L2 fix (2026-05-27): prevents two concurrent distillation runs from
     # assigning the same per-project decision_number.
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_decisions_proj_num ON decisions(project, decision_number)",
+    "CREATE INDEX IF NOT EXISTS idx_decisions_active ON decisions(project, invalidated_at, decision_number)",
+    "CREATE INDEX IF NOT EXISTS idx_fe_entity ON fact_entities(entity_id)",
+    "CREATE INDEX IF NOT EXISTS idx_fe_fact ON fact_entities(fact_id)",
 ]
 
 DDL_FTS = """CREATE VIRTUAL TABLE IF NOT EXISTS transcripts_fts USING fts5(
