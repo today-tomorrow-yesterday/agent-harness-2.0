@@ -60,6 +60,19 @@ seats:
 #         # Codex seat
 
 # ---------------------------------------------------------------------------------------------
+# Optional: path-scoped auto-loading rule files generated into each Claude Code seat's rules/
+# folder. Claude Code loads a rule file automatically when a session opens a matching file.
+# Each entry pulls the one-line `description:` from `memory/feedback/<name>.md`.
+# ---------------------------------------------------------------------------------------------
+# rules:
+#   scripts-and-jobs:
+#     title: "Standing rules for scripts and automation"
+#     paths: ['**/*.{py,sh,ps1}']
+#     groups:
+#       "Safety":
+#         - never_commit_without_permission
+
+# ---------------------------------------------------------------------------------------------
 # MCP servers that must be identical in every seat. Put secrets in your environment and
 # reference them as ${VAR}, never inline. Do not list a server that is credentialed to an
 # account that must not be reachable from every seat (e.g. a work account on a shared machine):
@@ -108,6 +121,12 @@ skills:
     source: skills/sync-agent-tools
   session-reflect:
     source: skills/session-reflect
+  skill-loop:
+    source: skills/skill-loop
+  root-cause:
+    source: skills/root-cause
+  humanizer:
+    source: skills/humanizer
   domain-check:
     source: skills/domain-check
   domain-register:

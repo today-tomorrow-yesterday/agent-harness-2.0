@@ -250,6 +250,26 @@ email:
   dark_mode: false                               # Set to true for dark-themed emails
 
 # ==============================================================================
+# KNOWLEDGE INDEX (UNIFIED SQLITE — FTS5 + sqlite-vec + GRAPH)
+# ==============================================================================
+# Indexes curated Markdown folders (memory/ plus any extra doc/wiki roots) into
+# one local SQLite DB (`knowledge.db`), reusing semantic_search.model above.
+# Zero external services (no Postgres, no PGLite, no Bun daemon, no Ollama).
+#
+# Build/refresh the index:
+#   python claude-brain/lib/knowledge_index.py sync
+
+knowledge_index:
+  db_path: "claude-brain/knowledge.db"
+  sources:
+    memory:
+      root: "memory"
+      dirs: [""]
+    # docs:
+    #   root: "/path/to/your/notes-or-wiki"
+    #   dirs: [""]
+
+# ==============================================================================
 # META
 # ==============================================================================
 

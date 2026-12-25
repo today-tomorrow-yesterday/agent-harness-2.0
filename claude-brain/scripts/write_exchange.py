@@ -324,6 +324,12 @@ def write_exchange(session_id, jsonl_path, root_path=None, config=None):
                     token_output = None
                     stop_reason = None
 
+                # Plug empty-row leak: tool_use/tool_result/thinking-only turns extract
+                # to empty text; metadata above is already tracked, so skip inserting
+                # blank rows into transcripts/FTS.
+                if not (content and content.strip()):
+                    continue
+
                 # Detect project
                 project = detect_project(config, jsonl_path, cwd, conn=conn)
 

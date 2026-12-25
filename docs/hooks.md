@@ -10,6 +10,7 @@ Nothing is active until you register it. Pick the hooks you want.
 | Hook | Kind | Events | One line |
 |---|---|---|---|
 | `pre-tool-guard` | blocks | PreToolUse `Bash\|PowerShell` | refuses destructive / irreversible shell commands |
+| `critical-rm-deny` | blocks | PreToolUse `Bash\|PowerShell` | refuses deletes targeting a drive root, home folder, or unexpanded shell variable |
 | `safety-queue` | pauses (unattended only) | PreToolUse `Bash\|PowerShell` | queues outward-facing actions for a human to review |
 | `placement-guard` | blocks | PreToolUse `Write\|Edit\|MultiEdit\|NotebookEdit\|Bash\|PowerShell` | refuses new top-level folders in protected roots |
 | `design-gate` | blocks | PreToolUse `Skill\|Write\|Edit\|MultiEdit`, Stop | frontend edits must go through your design skills |

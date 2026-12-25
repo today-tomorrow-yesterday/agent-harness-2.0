@@ -50,7 +50,20 @@ writing to each profile) and idempotent — answer its prompts; re-running is sa
 
 > Do NOT hand-edit `~/.claude.json` or `settings.json` for the brain — let
 > brain-setup.py own that. `bin/configure_claude.py` is only for registering
-> *extra* MCP servers later (e.g. gbrain in the optional advanced setup).
+> *extra* MCP servers later.
+
+## 3b. Build the unified SQLite knowledge index (vector DB + FTS5 + graph)
+
+```
+python3 claude-brain/lib/knowledge_index.py sync
+```
+
+This indexes `memory/` (and any extra Markdown roots configured under `knowledge_index.sources`
+in `claude-brain/config.yaml`) into `claude-brain/knowledge.db` using SQLite FTS5 + `sqlite-vec`
++ Personalized PageRank, reusing the same local `BAAI/bge-base-en-v1.5` embedding model. Zero
+Postgres, zero PGLite, zero Bun daemon, zero Ollama server. It is exposed immediately through
+`brain-server` as `search_knowledge` and `get_knowledge_page`. Re-run `sync` after step 4 once
+the user's memory files are filled in.
 
 ## 4. Identity interview (fill their memory)
 
@@ -87,17 +100,16 @@ so it indexes whatever they created.
 Print a short "you're set up" recap: what's now active (memory, searchable brain,
 session capture), then offer the next steps.
 
-**Recommended, and worth doing now** — turn on the skill-shape guard:
+**Recommended, and worth doing now** — turn on the safety & skill-shape guards:
 
 ```
-python bin/register_hook.py skill-shape-guard
+python bin/register_hook.py skill-shape-guard pre-tool-guard critical-rm-deny
 ```
 
-Skills fail *silently*: get the shape wrong and nothing errors, the skill just never loads. One
-shipped in this repo unloadable because of an invisible byte-order mark. The guard refuses a
-malformed skill at write time and prints the correct path. It fails **open**, so a guard bug can
-never block their work, and `HARNESS_HOOKS_DISABLED=1` turns it off. See `ONBOARDING.md`.
+- `skill-shape-guard` refuses malformed skills at write time (skills fail silently otherwise).
+- `pre-tool-guard` + `critical-rm-deny` block destructive shell/git commands and drive-root/home-folder deletes before Claude's own prompt can stall an unattended run.
+All guards fail **open**, and `HARNESS_HOOKS_DISABLED=1` turns them off. See `ONBOARDING.md` and `docs/hooks.md`.
 
 **Optional, separate opt-in setups they can ask for later** — **scheduled agents** (weekly
-planner / daily brief / security watcher) and **gbrain** (a local knowledge brain over their own
-docs).
+planner / daily brief / security watcher), **extra knowledge corpora** in `claude-brain/config.yaml`
+(`docs/knowledge-index.md`), and **path-scoped auto-loading rules** (`config/agent-tools.example.yaml`).

@@ -23,6 +23,8 @@ every profile identical with `sync-agent-tools`.
 | `goal-review` | Review goal progress and answer the weekly questions the goal loop raised, then update `memory/goals.md`. | a filled-in `memory/goals.md` |
 | `safety-review` | Review and clear the queue of outward or irreversible actions that were paused during unattended runs. | the `safety-queue` hook |
 | `skill-canary` | Smoke-test a skill and snapshot the installed copy before promoting a change, with one-step rollback. | `bin/skill_canary.py` |
+| `skill-loop` | Benchmark a skill on a real job, find waste, edit a copy with line-level rule preservation, verify with blind A/B judges, and build a before/after report. | Python 3.9+, Claude Code |
+| `root-cause` | Investigate an unknown bug or failed fix systematically (reproduce, trace to source, one hypothesis at a time, cap of two failed fixes) before changing code. | — |
 
 ## Design and communication
 
@@ -31,6 +33,7 @@ every profile identical with `sync-agent-tools`.
 | `visual-explainer` | Build a self-contained, dark-first HTML explainer (numbered steps, real data with one highlighted row, option cards, verdict tables) instead of a prose doc when someone must understand something structural. Ships `template.html`. | a browser |
 | `ux-psychology` | Critique or design conversion flows (onboarding, paywalls, pricing, sign-up) from named behavioral mechanisms, and flag when a technique becomes a dark pattern. | — |
 | `page-clone` | Capture a web page as a full-page screenshot, a self-contained `.mhtml` clone and its rendered DOM, for teardown or rebuild. Ships `page-clone.mjs`. | Node 18+, `npm install` in the skill dir, Chrome / Edge or Playwright Chromium |
+| `humanizer` | Rewrite AI-sounding prose so it reads naturally without changing facts, numbers, or the writer's voice. | — |
 
 ## Domains (all need the open-source `domain-suite-mcp` server)
 

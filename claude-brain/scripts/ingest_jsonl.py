@@ -328,6 +328,13 @@ def ingest_jsonl_file(conn, file_path, project, file_type, logger):
                 if msg_type == "assistant" and model and not sd["model"]:
                     sd["model"] = model
 
+            # Plug empty-row leak: tool_use/tool_result/thinking-only turns extract
+            # to empty text; session metadata above is already tracked, so skip
+            # inserting blank rows into transcripts/FTS.
+            if not (content and content.strip()):
+                records_skipped += 1
+                continue
+
             # Insert transcript row
             # raw_json column dropped 2026-05-27 (Phase 1 reclaim — never read
             # by any query path; source JSONL persists on disk as the audit tape).

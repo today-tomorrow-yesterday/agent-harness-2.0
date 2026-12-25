@@ -8,7 +8,7 @@ Inside the repo:
 
 - `memory/` — every fact, preference, project note, and behavioral rule (markdown, source of truth)
 - `skills/` — custom Claude Code skills (when you have them)
-- `claude-brain/` — claude-brain runtime + its SQLite DB at `claude-brain/claude-brain.db` (the precious file)
+- `claude-brain/` — claude-brain runtime + its unified SQLite DBs at `claude-brain/claude-brain.db` (conversations) and `claude-brain/knowledge.db` (curated Markdown knowledge + vector index)
 - `docs/REHYDRATE.md` — this file
 
 Outside the harness folder:
@@ -72,7 +72,13 @@ cd <NEW_AGENT_OS_PATH>\claude-brain
 python -m pip install -r requirements.txt
 ```
 
-This pulls in PyYAML, mcp, sentence-transformers (~80MB model), and numpy. ~5 minutes on a typical connection.
+This pulls in PyYAML, mcp, sqlite-vec, sentence-transformers (`BAAI/bge-base-en-v1.5`, ~440MB on first run), and numpy. ~5 minutes on a typical connection.
+
+Then refresh the local knowledge index (rebuilds `knowledge.db` from `memory/` and any extra configured Markdown roots):
+
+```powershell
+python lib\knowledge_index.py sync
+```
 
 ### 5. Re-run brain-setup if hook paths changed
 

@@ -5,10 +5,10 @@ server.py - MCP server for claude-brain.
 Read-only access to the claude-brain SQLite database.
 All writes are handled by hooks and scripts.
 
-11 tool functions:
+13 tool functions:
   get_profile, get_project_state, search_transcripts, get_session,
   get_recent_sessions, lookup_decision, lookup_fact, get_recent_summaries,
-  search_semantic, get_status, get_schema
+  search_semantic, get_status, get_schema, search_knowledge, get_knowledge_page
 
 Registration:
   claude mcp add brain-server python3 /path/to/mcp/server.py
@@ -48,6 +48,10 @@ def get_db():
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA busy_timeout=5000;")
+    try:
+        conn.execute("PRAGMA mmap_size=3221225472;")
+    except sqlite3.OperationalError:
+        pass
     # Phase 2 (2026-05-27): load sqlite-vec so transcript_vec KNN queries work.
     try:
         import sqlite_vec
@@ -970,6 +974,54 @@ def get_schema() -> str:
         return "\n".join(lines)
     finally:
         conn.close()
+
+# ---------------------------------------------------------------------------
+# 12 & 13. Unified Knowledge Index (FTS5 + sqlite-vec + Personalized PageRank)
+# ---------------------------------------------------------------------------
+
+@mcp.tool()
+def search_knowledge(
+    query: str,
+    source: str | None = None,
+    domain: str | None = None,
+    mode: str = "hybrid",
+    top_docs: int = 6,
+) -> str:
+    """Search curated Markdown knowledge (memory/ + any configured doc corpora).
+
+    Uses one local SQLite FTS5 + sqlite-vec + Personalized PageRank graph engine
+    sharing the same local embedding model as claude-brain.
+
+    Args:
+      query    - natural language or keyword query
+      source   - optional source filter (e.g. "memory" or a custom corpus name)
+      domain   - optional domain/folder filter (e.g. "feedback", "projects")
+      mode     - "hybrid" (default: FTS5 + vector RRF, ordered sections),
+                 "graph"  (Personalized PageRank multi-hop search),
+                 or "fts" (instant BM25 keyword search)
+      top_docs - max documents to return (default 6)
+    """
+    from lib import knowledge_index as kb
+    model = _get_embed_model() if mode == "hybrid" and SEMANTIC_AVAILABLE else None
+    return kb.search(
+        query=query,
+        source=source,
+        domain=domain,
+        mode=mode,
+        top_docs=max(1, min(int(top_docs), 15)),
+        embed_model=model,
+    )
+
+
+@mcp.tool()
+def get_knowledge_page(path: str) -> str:
+    """Read a full Markdown page inside configured knowledge roots.
+
+    Args:
+      path - e.g. "memory:feedback/never_commit_without_permission.md" or relative path
+    """
+    from lib import knowledge_index as kb
+    return kb.get_page(path)
 
 # ---------------------------------------------------------------------------
 # Entry point

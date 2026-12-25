@@ -28,12 +28,10 @@ verify everything works. Answer the ~6 identity questions in your own words.
 
 ## What you'll have when it's done
 
-- **Memory that knows you** — Claude loads your `CLAUDE.md` + `memory/` every session.
-- **A searchable brain** — every conversation captured, searchable by keyword and meaning.
-- **Skills** — reusable slash commands.
-- Two optional power-ups you can ask Claude to set up later: **scheduled agents**
-  (weekly planner / daily brief / security watcher) and **gbrain** (a local
-  knowledge brain over your own docs).
+- **Memory that knows you** — Claude loads your `CLAUDE.md` + `memory/` every session (with optional file-type-scoped auto-loading rules via `bin/sync-agent-tools.py`).
+- **A unified SQLite brain + vector DB** — both conversation history (`claude-brain.db`) and curated Markdown knowledge (`knowledge.db`) searchable by keyword (FTS5), meaning (`sqlite-vec` + local `bge-base-en-v1.5` embeddings), and link graph (Personalized PageRank) — with **zero Postgres, zero PGLite, zero Bun daemon, and zero Ollama server**.
+- **Skills** — reusable slash commands including `/skill-loop`, `/root-cause`, `/humanizer`, `/research-swarm`, and `/session-reflect`.
+- **Optional power-up:** **scheduled agents** (weekly planner / daily brief / security watcher). See [`docs/knowledge-index.md`](docs/knowledge-index.md) for indexing extra note/wiki folders.
 
 ## Recommended: turn on the skill-shape guard
 
@@ -66,6 +64,7 @@ If you'd rather run the installer yourself instead of the guided flow:
 ```
 python3 -m pip install -r claude-brain/requirements.txt
 python3 claude-brain/scripts/brain-setup.py
+python3 claude-brain/lib/knowledge_index.py sync
 ```
 
 Then fill in the `memory/*.md` BOOTSTRAP templates by hand. See

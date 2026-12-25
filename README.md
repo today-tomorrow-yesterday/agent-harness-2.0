@@ -22,11 +22,11 @@ Three runtime layers stacked together:
 |---|---|---|
 | 🪪 **Identity + rules** | `CLAUDE.md` (auto-loaded by Claude Code) | Who you are, how Claude talks to you, standing rules |
 | 📚 **Source-of-truth markdown** | `memory/` | Project briefs, behavioral rules, persona, ideas |
-| 🔍 **Conversation history** | `claude-brain/` (SQLite + MCP) | Every session searchable — semantically and by keyword |
+| 🔍 **Conversation & knowledge brain** | `claude-brain/` (Unified SQLite + `sqlite-vec` + FTS5 + MCP) | Every session AND curated Markdown docs (`memory/` + optional wikis) searchable by keyword, vector similarity, and link graph — zero Postgres/Bun/Ollama |
 
 Plus:
 
-- ⚡ **Skills** (`skills/`) — 20 reusable slash commands: setup (`/onboard`, `/goal-review`, `/session-reflect`), research and vetting (`/research-swarm`, `/repo-vet`, `/repo-steal`), working discipline (`/fable-discipline`, `/git-verified-agent-orchestration`), design (`/visual-explainer`, `/ux-psychology`, `/page-clone`), upkeep (`/skill-authoring`, `/skill-canary`, `/sync-agent-tools`, `/safety-review`), plus the `/domain-*` suite. When to use each: [`docs/skills.md`](docs/skills.md)
+- ⚡ **Skills** (`skills/`) — 23 reusable slash commands: setup (`/onboard`, `/goal-review`, `/session-reflect`), research and vetting (`/research-swarm`, `/repo-vet`, `/repo-steal`), working discipline (`/fable-discipline`, `/git-verified-agent-orchestration`, `/root-cause`, `/humanizer`), design (`/visual-explainer`, `/ux-psychology`, `/page-clone`), upkeep & optimization (`/skill-authoring`, `/skill-canary`, `/skill-loop`, `/sync-agent-tools`, `/safety-review`), plus the `/domain-*` suite. When to use each: [`docs/skills.md`](docs/skills.md)
 - 🔑 **Agent keyring** (`bin/api.py` + gitignored `bin/secrets/keyring.env`) — call your keyed APIs (YouTube, Gemini, Sketchfab, ...) from any session; keys are injected at request time and **redacted from every output**, so credentials never touch a transcript. `bin/gen_image.py` rides on it for image generation with reference-conditioning.
 - 🤖 **Scheduled agents** (`bin/scheduler/`) — weekly planner, security watcher, brain-embed, daily digest, scheduled **cross-platform** (cron / launchd / Task Scheduler) — running while you sleep
 - 🛟 **Safety harness** (`bin/runner/`, `bin/execution/`) — kill-switch (STOP file), action/cost ceilings, an audit DB, and a default-deny approval gate wrapping any autonomous action
@@ -78,10 +78,11 @@ Every file has a **BOOTSTRAP** section — answer the questions inside, then wri
 # 1. Clone, then cd in
 git clone <your-fork-url> agent-harness && cd agent-harness
 
-# 2. Install deps + set up claude-brain
-#    (creates the DB, registers the brain-server MCP + session hooks)
+# 2. Install deps + set up claude-brain + unified SQLite knowledge index
+#    (creates the DBs, registers the brain-server MCP + session hooks)
 python3 -m pip install -r claude-brain/requirements.txt
 python3 claude-brain/scripts/brain-setup.py
+python3 claude-brain/lib/knowledge_index.py sync
 
 # 3. Fill in memory/user.md, memory/soul.md, ...
 #    (answer the BOOTSTRAP questions inside each file)

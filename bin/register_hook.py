@@ -51,6 +51,7 @@ DEFAULT_MATCHER = "Write|Edit|MultiEdit|NotebookEdit"
 CATALOG: dict[str, list[tuple[str, str | None]]] = {
     "skill-shape-guard": [("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit")],
     "pre-tool-guard":    [("PreToolUse", "Bash|PowerShell")],
+    "critical-rm-deny":  [("PreToolUse", "Bash|PowerShell")],
     "safety-queue":      [("PreToolUse", "Bash|PowerShell")],
     "placement-guard":   [("PreToolUse", "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell")],
     "design-gate":       [("PreToolUse", "Skill|Write|Edit|MultiEdit"), ("Stop", None)],

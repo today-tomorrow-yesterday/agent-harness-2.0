@@ -15,6 +15,9 @@ One line per skill in `skills/`. Details, prerequisites and the maintenance prog
 - **`goal-review`** — weekly, after the briefing lists goal questions, or whenever your goals change.
 - **`safety-review`** — after an unattended run reports paused actions waiting for a decision.
 - **`skill-canary`** — before promoting an edited skill to your installed profile, or to roll one back.
+- **`skill-loop`** — when a frequently-used skill is slow or expensive and you want to benchmark it, remove waste, verify zero lost rules, and prove output quality with blind A/B judges.
+- **`root-cause`** — when a bug's cause is unknown or a fix already failed, to trace the bad value to its source before changing code.
+- **`humanizer`** — when prose sounds AI-generated and needs natural rewriting without changing facts, numbers, or voice.
 - **`visual-explainer`** — when someone needs to understand something structural (a schema, a data flow, two or three design options, a before/after) and a prose doc would not land.
 - **`ux-psychology`** — when designing or critiquing an onboarding flow, paywall, pricing page or sign-up form, or when a screen looks fine but does not convert.
 - **`page-clone`** — when you need a whole web page captured (screenshot, offline clone, rendered DOM) as a visual spec or for a teardown.

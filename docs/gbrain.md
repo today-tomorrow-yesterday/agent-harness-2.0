@@ -1,4 +1,8 @@
-# Optional: gbrain — a local knowledge brain over your docs
+# Legacy Optional: gbrain (superseded by Unified SQLite Knowledge Index)
+
+> **Recommended default:** Use the built-in **[Unified SQLite Knowledge Index](knowledge-index.md)** (`claude-brain/lib/knowledge_index.py` + `search_knowledge` / `get_knowledge_page` on `brain-server`). It provides hybrid FTS5 + `sqlite-vec` vector search + Personalized PageRank graph retrieval over `memory/` and your Markdown docs with **zero Bun daemon, zero PGLite/Postgres, and zero Ollama server**.
+>
+> Keep `gbrain` only if you specifically want its tree-sitter code-graph tools (`code_def` / `code_callers` / `code_blast`).
 
 [gbrain](https://github.com/garrytan/gbrain) is a **third-party** local knowledge
 brain: semantic + keyword search over your own markdown/code, plus a code graph
